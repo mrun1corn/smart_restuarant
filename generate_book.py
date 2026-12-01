@@ -728,8 +728,8 @@ def build_story():
         "JWT verification and role checks protect all staff and administrative routes.",
         "bcrypt with cost 12 protects stored passwords.",
         "Secrets and the database URL live in environment variables that are excluded from Git.",
-        "CORS origin is read from FRONTEND_URL. The fallback when it is unset is permissive, "
-        "so it must be set in any shared or deployed environment.",
+        "CORS currently reflects any origin (testing phase) for HTTP and Socket.IO, so a deployed "
+        "instance must be restricted before going public.",
         "Errors return clear messages without stack traces or sensitive values.",
         "Financial totals are computed from database prices only; a client-supplied total is "
         "ignored.",

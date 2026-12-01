@@ -2,8 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { CheckCircle2, Clock, ChefHat, Utensils, Check, XCircle } from 'lucide-react';
 import { io } from 'socket.io-client';
-
-const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000';
+import { SOCKET_URL } from '../../api/config.js';
 
 const OrderSuccess = () => {
   const { state } = useLocation();

@@ -68,7 +68,8 @@ Admin login after seeding: `admin@restaurant.com` / `admin123`.
 ### Configuration reference
 
 The backend and Prisma both read the single root `.env` (gitignored). The
-frontend needs no `.env`; it falls back to `http://localhost:5000`.
+frontend needs no `.env`; it calls port 5000 on whatever host serves the page,
+so LAN devices reach this machine instead of their own `localhost`.
 
 ```env
 PORT=5000

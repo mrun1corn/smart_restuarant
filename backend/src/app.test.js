@@ -12,11 +12,24 @@ describe('API Health Check', () => {
     });
   });
 
-  it('should accept requests from any origin outside production', async () => {
+  it('should accept requests from any origin', async () => {
     const response = await request(app)
       .get('/api/health')
       .set('Origin', 'http://192.168.1.50:5173');
 
     expect(response.headers['access-control-allow-origin']).toBe('http://192.168.1.50:5173');
+  });
+
+  it('should answer preflight requests with permissive CORS headers', async () => {
+    const response = await request(app)
+      .options('/api/v1/orders')
+      .set('Origin', 'http://example.com')
+      .set('Access-Control-Request-Method', 'POST')
+      .set('Access-Control-Request-Headers', 'content-type,authorization');
+
+    expect(response.status).toBe(204);
+    expect(response.headers['access-control-allow-origin']).toBe('http://example.com');
+    expect(response.headers['access-control-allow-methods']).toContain('POST');
+    expect(response.headers['access-control-allow-headers']).toContain('authorization');
   });
 });

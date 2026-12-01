@@ -17,15 +17,18 @@ const __dirname = path.dirname(__filename);
 
 const app = express();
 
-// Testing phase: any origin is accepted (reflected) unless running in production.
-// Set CORS_ALLOW_ALL=true to force this in production too.
-const allowAllOrigins =
-  process.env.CORS_ALLOW_ALL === 'true' || process.env.NODE_ENV !== 'production';
+// Testing phase: accept every caller, every method, every header.
+// Reflects the request origin (needed for credentialed requests) instead of '*'.
+const corsOptions = {
+  origin: true,
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  maxAge: 86400,
+};
 
-app.use(cors({
-  origin: allowAllOrigins ? true : process.env.FRONTEND_URL || '*',
-  credentials: true
-}));
+app.use(cors(corsOptions));
+// Answer preflights even for routes that do not exist yet.
+app.options('*', cors(corsOptions));
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
