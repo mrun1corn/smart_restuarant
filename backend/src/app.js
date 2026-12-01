@@ -17,8 +17,13 @@ const __dirname = path.dirname(__filename);
 
 const app = express();
 
+// Testing phase: any origin is accepted (reflected) unless running in production.
+// Set CORS_ALLOW_ALL=true to force this in production too.
+const allowAllOrigins =
+  process.env.CORS_ALLOW_ALL === 'true' || process.env.NODE_ENV !== 'production';
+
 app.use(cors({
-  origin: process.env.FRONTEND_URL || '*',
+  origin: allowAllOrigins ? true : process.env.FRONTEND_URL || '*',
   credentials: true
 }));
 

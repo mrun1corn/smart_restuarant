@@ -11,4 +11,12 @@ describe('API Health Check', () => {
       message: 'Smart Restaurant API is running',
     });
   });
+
+  it('should accept requests from any origin outside production', async () => {
+    const response = await request(app)
+      .get('/api/health')
+      .set('Origin', 'http://192.168.1.50:5173');
+
+    expect(response.headers['access-control-allow-origin']).toBe('http://192.168.1.50:5173');
+  });
 });

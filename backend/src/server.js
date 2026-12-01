@@ -20,8 +20,13 @@ const server = http.createServer(app);
 
 const io = new Server(server, {
   cors: {
-    origin: process.env.FRONTEND_URL || '*',
-    methods: ['GET', 'POST']
+    // Testing phase: same rule as express CORS above.
+    origin:
+      process.env.CORS_ALLOW_ALL === 'true' || process.env.NODE_ENV !== 'production'
+        ? true
+        : process.env.FRONTEND_URL || '*',
+    methods: ['GET', 'POST'],
+    credentials: true
   }
 });
 io.use((socket, next) => {
