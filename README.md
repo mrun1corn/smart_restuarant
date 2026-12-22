@@ -12,7 +12,7 @@ A full-stack digital menu and order management system for restaurants. Customers
 
 ### Admin/Staff Features
 - **Dashboard**: Real-time overview of active orders and table status via WebSockets.
-- **Menu Management**: Full CRUD for categories and menu items with image uploads (Cloudinary).
+- **Menu Management**: Full CRUD for categories and menu items with local image upload, Image URL, or Cloudinary, and BDT (`৳`) pricing.
 - **Table Management**: Generate QR codes for tables and monitor occupancy.
 - **Report System**: View sales and order statistics.
 - **Staff Management**: Role-based access control (Admin/Receptionist).
@@ -46,9 +46,11 @@ A full-stack digital menu and order management system for restaurants. Customers
 npm run setup          # or: .\setup.cmd  (double-click friendly)
 ```
 
-`scripts/setup.ps1` installs root/backend/frontend dependencies, writes `.env`
-with a generated `JWT_SECRET`, creates the SQLite database, applies migrations
-and seeds demo data. It is safe to re-run: finished steps are skipped.
+`scripts/setup.ps1` installs root/backend/frontend dependencies, installs
+`cloudflared` (via `winget`), writes `.env` with a generated `JWT_SECRET` and
+your machine's LAN IP for `FRONTEND_URL`, opens Windows Firewall ports `5000`
+and `5173` (via UAC), creates the SQLite database, applies migrations, and
+seeds demo data. It is safe to re-run: finished steps are skipped.
 
 | Flag | Effect |
 |---|---|
@@ -60,7 +62,7 @@ and seeds demo data. It is safe to re-run: finished steps are skipped.
 Then start the app:
 
 ```bash
-npm run dev            # backend :5000 + frontend :5173
+npm run dev            # backend :5000 + frontend :5173 + cloudflared tunnel
 ```
 
 Admin login after seeding: `admin@restaurant.com` / `admin123`.
