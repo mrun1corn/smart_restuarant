@@ -10,6 +10,7 @@ export default defineConfig({
   ],
   envDir: '../',
   server: {
+    allowedHosts: true,
     proxy: {
       '/api': {
         target: 'http://localhost:5000',

@@ -78,6 +78,17 @@ if ($nodeMajor -lt 20) {
 }
 Write-Ok "Node $nodeVersion / npm $((npm --version).Trim())"
 
+if (-not (Get-Command cloudflared -ErrorAction SilentlyContinue)) {
+    if (Get-Command winget -ErrorAction SilentlyContinue) {
+        Write-Step 'Installing cloudflared (for mobile HTTPS tunnel)'
+        winget install --id Cloudflare.cloudflared --accept-package-agreements --accept-source-agreements -e
+    } else {
+        Write-Warn 'cloudflared not found and winget unavailable; install Cloudflare.cloudflared manually for mobile tunnel.'
+    }
+} else {
+    Write-Ok 'cloudflared: already installed'
+}
+
 # ---------- 2. Dependencies ----------
 Write-Step 'Installing dependencies (root, backend, frontend)'
 $projects = @(
@@ -194,9 +205,19 @@ if ($isAdmin) {
         }
     }
 } else {
-    Write-Warn 'Not running as Administrator - skipped firewall rules. If mobile hangs on loading, run as Admin:'
-    Write-Warn '  New-NetFirewallRule -DisplayName "SmartRestaurant-Port-5000" -Direction Inbound -LocalPort 5000 -Protocol TCP -Action Allow'
-    Write-Warn '  New-NetFirewallRule -DisplayName "SmartRestaurant-Port-5173" -Direction Inbound -LocalPort 5173 -Protocol TCP -Action Allow'
+    $missing = @(5000, 5173) | Where-Object { -not (Get-NetFirewallRule -DisplayName "SmartRestaurant-Port-$_" -ErrorAction SilentlyContinue) }
+    if ($missing.Count -gt 0) {
+        Write-Step 'Requesting Administrator permission (UAC) to allow ports 5000 and 5173 in Windows Firewall...'
+        $fwCmd = ($missing | ForEach-Object { "New-NetFirewallRule -DisplayName 'SmartRestaurant-Port-$_' -Direction Inbound -LocalPort $_ -Protocol TCP -Action Allow | Out-Null" }) -join '; '
+        try {
+            Start-Process powershell -Verb RunAs -Wait -ArgumentList "-NoProfile -ExecutionPolicy Bypass -Command `"$fwCmd`""
+            Write-Ok 'Firewall rules added for ports 5000 and 5173'
+        } catch {
+            Write-Warn 'UAC was cancelled - skipped firewall rules.'
+        }
+    } else {
+        Write-Ok 'Firewall rules for ports 5000 and 5173 already exist'
+    }
 }
 
 # ---------- 4. Database ----------
