@@ -1,6 +1,7 @@
 import React from 'react';
 import { Outlet, Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuthStore } from '../../store/authStore.js';
+import { axiosClient } from '../../api/axiosClient.js';
 import { 
   LayoutDashboard, 
   UtensilsCrossed, 
@@ -11,7 +12,8 @@ import {
   Tags,
   ChevronRight,
   UserCircle,
-  TrendingUp
+  TrendingUp,
+  Settings
 } from 'lucide-react';
 
 const AdminLayout = () => {
@@ -19,10 +21,23 @@ const AdminLayout = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const [currentTime, setCurrentTime] = React.useState(new Date());
+  const [restaurantName, setRestaurantName] = React.useState('Smart Resto');
+  const [backgroundImage, setBackgroundImage] = React.useState(null);
 
   React.useEffect(() => {
     const timer = setInterval(() => setCurrentTime(new Date()), 1000);
-    return () => clearInterval(timer);
+    const loadSettings = () => {
+      axiosClient.get('/settings').then((res) => {
+        if (res.data?.restaurantName) setRestaurantName(res.data.restaurantName);
+        setBackgroundImage(res.data?.backgroundImage || null);
+      }).catch(() => {});
+    };
+    loadSettings();
+    window.addEventListener('settings-updated', loadSettings);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener('settings-updated', loadSettings);
+    };
   }, []);
 
   const handleLogout = () => {
@@ -37,12 +52,25 @@ const AdminLayout = () => {
     { name: 'Menu Items', path: '/admin/menu', icon: ChefHat, roles: ['admin'] },
     { name: 'Staff Management', path: '/admin/users', icon: Users, roles: ['admin'] },
     { name: 'Finance & Reports', path: '/admin/reports', icon: TrendingUp, roles: ['admin'] },
+    { name: 'Settings', path: '/admin/settings', icon: Settings, roles: ['admin'] },
   ];
 
   const activeItem = navItems.find(i => location.pathname.startsWith(i.path));
 
   return (
-    <div className="flex h-screen bg-slate-50 font-sans text-slate-900">
+    <div
+      className="flex h-screen bg-slate-50 font-sans text-slate-900"
+      style={
+        backgroundImage
+          ? {
+              backgroundImage: `url(${backgroundImage})`,
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
+              backgroundAttachment: 'fixed',
+            }
+          : undefined
+      }
+    >
       {/* Sidebar */}
       <aside className="w-72 bg-white border-r border-slate-200 flex flex-col shadow-sm hidden md:flex">
         <div className="h-20 flex items-center px-8 border-b border-slate-100">
@@ -50,7 +78,7 @@ const AdminLayout = () => {
             <div className="bg-orange-600 p-2 rounded-lg shadow-md shadow-orange-200">
               <UtensilsCrossed className="text-white h-5 w-5" />
             </div>
-            <span className="font-bold text-xl tracking-tight">Smart Resto</span>
+            <span className="font-bold text-xl tracking-tight">{restaurantName}</span>
           </div>
         </div>
 

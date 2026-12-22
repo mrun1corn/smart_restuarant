@@ -18,6 +18,7 @@ import MenuManagePage from './pages/admin/MenuManagePage.jsx';
 import CategoriesPage from './pages/admin/CategoriesPage.jsx';
 import UsersPage from './pages/admin/UsersPage.jsx';
 import ReportsPage from './pages/admin/ReportsPage.jsx';
+import SettingsPage from './pages/admin/SettingsPage.jsx';
 
 const ProtectedRoute = ({ children, requireAdmin }) => {
   const { user, token } = useAuthStore();
@@ -53,6 +54,7 @@ function App() {
           <Route path="categories" element={<ProtectedRoute requireAdmin={true}><CategoriesPage /></ProtectedRoute>} />
           <Route path="users" element={<ProtectedRoute requireAdmin={true}><UsersPage /></ProtectedRoute>} />
           <Route path="reports" element={<ProtectedRoute requireAdmin={true}><ReportsPage /></ProtectedRoute>} />
+          <Route path="settings" element={<ProtectedRoute requireAdmin={true}><SettingsPage /></ProtectedRoute>} />
         </Route>
         
         {/* Fallback */}

@@ -18,6 +18,7 @@ const MenuPage = () => {
   const [orderNote, setOrderNote] = useState('');
   const [placingOrder, setPlacingOrder] = useState(false);
   const [isCallingWaiter, setIsCallingWaiter] = useState(false);
+  const [settings, setSettings] = useState({ restaurantName: 'Our Menu', backgroundImage: null });
   
   const { items, addItem, removeItem, updateQuantity, getTotalPrice, clearCart } = useCartStore();
   const socket = useSocket(tableId, true);
@@ -49,14 +50,16 @@ const MenuPage = () => {
         const tableRes = await axiosClient.get(`/tables/${tableId}`);
         setTableInfo(tableRes.data);
         
-        // Then fetch menu and categories
-        const [menuRes, catRes] = await Promise.all([
+        // Then fetch menu, categories, and settings
+        const [menuRes, catRes, settingsRes] = await Promise.all([
           axiosClient.get('/menu'),
-          axiosClient.get('/categories')
+          axiosClient.get('/categories'),
+          axiosClient.get('/settings').catch(() => ({ data: { restaurantName: 'Our Menu', backgroundImage: null } }))
         ]);
         
         setMenuItems(menuRes.data.filter(item => item.isAvailable));
         setCategories([{ id: 'all', name: 'All' }, ...catRes.data.sort((a,b) => a.sortOrder - b.sortOrder)]);
+        if (settingsRes?.data) setSettings(settingsRes.data);
       } catch (error) {
         toast.error('Failed to load menu or invalid table');
       } finally {
@@ -103,11 +106,23 @@ const MenuPage = () => {
   if (loading) return <div className="p-8 text-center">Loading menu...</div>;
 
   return (
-    <div className="min-h-screen bg-gray-50 pb-24">
+    <div
+      className="min-h-screen bg-gray-50 pb-24"
+      style={
+        settings.backgroundImage
+          ? {
+              backgroundImage: `url(${settings.backgroundImage})`,
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
+              backgroundAttachment: 'fixed',
+            }
+          : undefined
+      }
+    >
       {/* Header */}
-      <header className="bg-white shadow-sm sticky top-0 z-10">
+      <header className="bg-white/95 backdrop-blur-sm shadow-sm sticky top-0 z-10">
         <div className="max-w-3xl mx-auto px-4 py-4 flex justify-between items-center">
-          <h1 className="text-xl font-bold text-gray-800">Our Menu</h1>
+          <h1 className="text-xl font-bold text-gray-800">{settings.restaurantName || 'Our Menu'}</h1>
           <div className="flex items-center gap-2">
             <button 
               onClick={handleCallWaiter}

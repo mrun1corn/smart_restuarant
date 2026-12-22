@@ -73,3 +73,10 @@ model OrderItem {
   menuItem   MenuItem? @relation(fields: [menuItemId], references: [id])
   order      Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
 }
+
+model Setting {
+  id              String   @id @default("default")
+  restaurantName  String   @default("Smart Restaurant")
+  backgroundImage String?
+  updatedAt       DateTime @updatedAt
+}
