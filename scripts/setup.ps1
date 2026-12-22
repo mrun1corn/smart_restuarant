@@ -180,6 +180,25 @@ CLOUDINARY_API_SECRET=
 $env:DATABASE_URL = $resolvedUrl
 $env:PORT = '5000'
 
+# ---------- 3b. Windows Firewall (for mobile QR / LAN access) ----------
+Write-Step 'Checking Windows Firewall rules (ports 5000, 5173)'
+$isAdmin = ([Security.Principal.WindowsPrincipal] [Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+if ($isAdmin) {
+    foreach ($port in @(5000, 5173)) {
+        $ruleName = "SmartRestaurant-Port-$port"
+        if (-not (Get-NetFirewallRule -DisplayName $ruleName -ErrorAction SilentlyContinue)) {
+            New-NetFirewallRule -DisplayName $ruleName -Direction Inbound -LocalPort $port -Protocol TCP -Action Allow | Out-Null
+            Write-Ok "Added firewall rule for port $port"
+        } else {
+            Write-Ok "Firewall rule for port $port already exists"
+        }
+    }
+} else {
+    Write-Warn 'Not running as Administrator - skipped firewall rules. If mobile hangs on loading, run as Admin:'
+    Write-Warn '  New-NetFirewallRule -DisplayName "SmartRestaurant-Port-5000" -Direction Inbound -LocalPort 5000 -Protocol TCP -Action Allow'
+    Write-Warn '  New-NetFirewallRule -DisplayName "SmartRestaurant-Port-5173" -Direction Inbound -LocalPort 5173 -Protocol TCP -Action Allow'
+}
+
 # ---------- 4. Database ----------
 Push-Location (Join-Path $root 'backend')
 try {
