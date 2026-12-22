@@ -372,7 +372,7 @@ const OrderCard = ({ order, onStatusUpdate }) => {
                 </div>
               </div>
               <span className="text-sm font-mono font-medium text-slate-400">
-                ${(parseFloat(item.unitPrice) * item.quantity).toFixed(2)}
+                ৳{(parseFloat(item.unitPrice) * item.quantity).toFixed(2)}
               </span>
             </div>
           ))}
@@ -391,7 +391,7 @@ const OrderCard = ({ order, onStatusUpdate }) => {
         <div className="flex items-center justify-between mb-4">
           <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">Grand Total</span>
           <span className="text-xl font-black text-slate-900">
-            ${parseFloat(order.totalPrice || 0).toFixed(2)}
+            ৳{parseFloat(order.totalPrice || 0).toFixed(2)}
           </span>
         </div>
 
@@ -499,7 +499,7 @@ const NewOrderModal = ({ data, onClose }) => {
             
             <div className="mt-4 pt-4 border-t border-slate-200 flex justify-between items-center">
               <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">Total Value</span>
-              <span className="text-xl font-black text-slate-900">${parseFloat(order.totalPrice).toFixed(2)}</span>
+              <span className="text-xl font-black text-slate-900">৳{parseFloat(order.totalPrice).toFixed(2)}</span>
             </div>
           </div>
 

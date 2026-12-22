@@ -1,7 +1,7 @@
 import QRCode from 'qrcode';
 
-export const generateTableQRCode = async (tableId) => {
-  const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
+export const generateTableQRCode = async (tableId, origin) => {
+  const frontendUrl = (process.env.FRONTEND_URL || origin || 'http://localhost:5173').replace(/\/+$/, '');
   const url = `${frontendUrl}/menu/table/${tableId}`;
   
   try {

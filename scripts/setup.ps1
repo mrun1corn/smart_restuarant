@@ -107,10 +107,22 @@ $absoluteDbPath = $dbFile.Replace('\', '/')
 $defaultUrl = "file:$absoluteDbPath"
 $resolvedUrl = if ($DatabaseUrl) { $DatabaseUrl } else { $defaultUrl }
 
+$localIp = (Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue |
+    Where-Object {
+        $_.IPAddress -ne '127.0.0.1' -and
+        $_.IPAddress -notlike '169.254.*' -and
+        $_.PrefixOrigin -ne 'WellKnown'
+    } |
+    Sort-Object -Property InterfaceMetric |
+    Select-Object -First 1 -ExpandProperty IPAddress)
+if (-not $localIp) { $localIp = 'localhost' }
+$frontendUrl = "http://${localIp}:5173"
+
 if (Test-Path $envFile) {
     $existing = Get-Content $envFile -Raw
     $hasDb = $existing -match '(?m)^\s*DATABASE_URL\s*='
     $hasJwt = $existing -match '(?m)^\s*JWT_SECRET\s*=\s*\S'
+    $hasFrontendUrl = $existing -match '(?m)^\s*FRONTEND_URL\s*='
     if (-not $hasDb) {
         Add-Content $envFile "`nDATABASE_URL=`"$resolvedUrl`""
         Write-Ok 'Added missing DATABASE_URL'
@@ -126,6 +138,15 @@ if (Test-Path $envFile) {
         $secret = -join ((48..57) + (65..90) + (97..122) | Get-Random -Count 48 | ForEach-Object { [char]$_ })
         Add-Content $envFile "JWT_SECRET=`"$secret`""
         Write-Ok 'Added missing JWT_SECRET'
+    }
+    if (-not $hasFrontendUrl) {
+        Add-Content $envFile "FRONTEND_URL=`"$frontendUrl`""
+        Write-Ok "Added missing FRONTEND_URL ($frontendUrl)"
+    }
+    elseif ($localIp -ne 'localhost' -and $existing -match '(?m)^\s*FRONTEND_URL\s*=\s*"?(http://localhost:5173|)"?\s*$') {
+        $updated = [regex]::Replace($existing, '(?m)^\s*FRONTEND_URL\s*=.*$', "FRONTEND_URL=`"$frontendUrl`"")
+        [System.IO.File]::WriteAllText($envFile, $updated, (New-Object System.Text.UTF8Encoding($false)))
+        Write-Ok "Updated FRONTEND_URL to $frontendUrl"
     }
     Write-Ok '.env kept (existing values left untouched)'
 }
@@ -143,7 +164,7 @@ DATABASE_URL="$resolvedUrl"
 JWT_SECRET="$secret"
 JWT_EXPIRES_IN="8h"
 
-FRONTEND_URL="http://localhost:5173"
+FRONTEND_URL="$frontendUrl"
 
 # Optional - only needed for menu image uploads (admin). Leave empty to disable.
 CLOUDINARY_CLOUD_NAME=

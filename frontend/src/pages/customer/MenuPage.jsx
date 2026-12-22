@@ -173,7 +173,7 @@ const MenuPage = () => {
                   <p className="text-sm text-gray-500 line-clamp-2 mt-1">{item.description}</p>
                 </div>
                 <div className="flex justify-between items-center mt-2">
-                  <span className="font-bold text-blue-600">${parseFloat(item.price).toFixed(2)}</span>
+                  <span className="font-bold text-blue-600">৳{parseFloat(item.price).toFixed(2)}</span>
                   <button 
                     onClick={() => {
                       addItem(item);
@@ -209,7 +209,7 @@ const MenuPage = () => {
                   <div key={item.menu_item_id} className="flex flex-col border-b border-gray-50 pb-4">
                     <div className="flex justify-between font-medium">
                       <span>{item.name}</span>
-                      <span>${(parseFloat(item.price) * item.quantity).toFixed(2)}</span>
+                      <span>৳{(parseFloat(item.price) * item.quantity).toFixed(2)}</span>
                     </div>
                     <div className="flex justify-between items-center mt-2">
                       <div className="flex items-center space-x-3 bg-gray-100 rounded-lg p-1">
@@ -244,7 +244,7 @@ const MenuPage = () => {
             <div className="p-4 border-t border-gray-100 bg-gray-50">
               <div className="flex justify-between items-center font-bold text-lg mb-4">
                 <span>Total</span>
-                <span>${getTotalPrice().toFixed(2)}</span>
+                <span>৳{getTotalPrice().toFixed(2)}</span>
               </div>
               <button 
                 onClick={handlePlaceOrder}

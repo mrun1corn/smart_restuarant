@@ -237,7 +237,7 @@ const MenuManagePage = () => {
                 <div className="flex justify-between items-start mb-2 gap-2">
                   <h3 className="font-bold text-slate-800 leading-tight">{item.name}</h3>
                   <span className="text-orange-600 font-mono font-black text-lg">
-                    ${parseFloat(item.price).toFixed(2)}
+                    ৳{parseFloat(item.price).toFixed(2)}
                   </span>
                 </div>
                 
@@ -316,13 +316,30 @@ const MenuManagePage = () => {
               </div>
 
               <div className="sm:col-span-2">
-                <label className="block text-sm font-semibold text-slate-700 mb-1.5">Image URL</label>
-                <input 
-                  type="url"
-                  value={formData.imageUrl} onChange={e => setFormData({...formData, imageUrl: e.target.value})}
-                  className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 outline-none transition-all"
-                  placeholder="https://images.unsplash.com/..."
-                />
+                <label className="block text-sm font-semibold text-slate-700 mb-1.5">Image (URL or Local File)</label>
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <input 
+                    type="text"
+                    value={formData.imageUrl} onChange={e => setFormData({...formData, imageUrl: e.target.value})}
+                    className="flex-1 px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 outline-none transition-all"
+                    placeholder="https://images.unsplash.com/... or upload below"
+                  />
+                  <label className="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold rounded-xl cursor-pointer transition-colors text-center shrink-0">
+                    Choose File
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        const reader = new FileReader();
+                        reader.onload = () => setFormData((prev) => ({ ...prev, imageUrl: reader.result }));
+                        reader.readAsDataURL(file);
+                      }}
+                    />
+                  </label>
+                </div>
               </div>
 
               <div className="sm:col-span-2">

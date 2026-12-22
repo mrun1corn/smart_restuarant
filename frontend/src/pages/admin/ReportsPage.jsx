@@ -70,7 +70,7 @@ const ReportsPage = () => {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <ReportCard 
           label="Total Revenue" 
-          value={`$${salesData?.summary.totalRevenue.toLocaleString()}`} 
+          value={`৳${salesData?.summary.totalRevenue.toLocaleString()}`} 
           icon={DollarSign} 
           color="blue"
         />
@@ -82,7 +82,7 @@ const ReportsPage = () => {
         />
         <ReportCard 
           label="Avg. Order Value" 
-          value={`$${salesData?.summary.averageOrderValue}`} 
+          value={`৳${salesData?.summary.averageOrderValue}`} 
           icon={Target} 
           color="emerald"
         />

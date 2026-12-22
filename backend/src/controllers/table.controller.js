@@ -6,7 +6,13 @@ export const getAllTables = async (req, res) => {
     const tables = await prisma.restaurantTable.findMany({
       orderBy: { tableNumber: 'asc' }
     });
-    res.status(200).json(tables);
+    const tablesWithFreshQR = await Promise.all(
+      tables.map(async (table) => ({
+        ...table,
+        qrCodeUrl: await generateTableQRCode(table.id, req.headers.origin)
+      }))
+    );
+    res.status(200).json(tablesWithFreshQR);
   } catch (error) {
     console.error('GetAllTables error:', error);
     res.status(500).json({ error: 'Internal server error' });
@@ -35,7 +41,7 @@ export const createTable = async (req, res) => {
     });
 
     // 2. Generate QR code using the assigned ID
-    const qrCodeUrl = await generateTableQRCode(table.id);
+    const qrCodeUrl = await generateTableQRCode(table.id, req.headers.origin);
 
     // 3. Update table with QR code
     const updatedTable = await prisma.restaurantTable.update({
@@ -101,7 +107,7 @@ export const deleteTable = async (req, res) => {
 export const regenerateQR = async (req, res) => {
   const { id } = req.params;
   try {
-    const qrCodeUrl = await generateTableQRCode(id);
+    const qrCodeUrl = await generateTableQRCode(id, req.headers.origin);
     const updatedTable = await prisma.restaurantTable.update({
       where: { id },
       data: { qrCodeUrl }
